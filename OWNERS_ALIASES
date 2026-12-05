@@ -20,9 +20,6 @@ aliases:
   - dsimansk
   discovery-approvers:
   - lberk
-  docs-writers:
-  - csantanapr
-  - skonto
   eventing-autoscaler-keda-approvers: []
   eventing-awssqs-approvers:
   - lberk
@@ -32,7 +29,6 @@ aliases:
   - matzew
   eventing-couchdb-approvers:
   - lberk
-  - lionelvillard
   - matzew
   eventing-github-approvers:
   - lberk
@@ -40,7 +36,6 @@ aliases:
   eventing-gitlab-approvers:
   - lberk
   - matzew
-  - sebgoa
   eventing-kafka-approvers:
   - aliok
   - lberk
@@ -61,11 +56,8 @@ aliases:
   - lberk
   - matzew
   eventing-rabbitmq-approvers:
-  - ikavgo
-  - mkuratczyk
+  - deadtrickster
   eventing-redis-approvers:
-  - aavarghese
-  - lionelvillard
   - matzew
   eventing-reviewers:
   - Leo6Leo
@@ -79,36 +71,25 @@ aliases:
   - aliok
   - cali0707
   - creydr
-  - lionelvillard
   - matzew
   - pierDipi
   func-tastic-approvers:
-  - lance
   - lkingland
   - matejvasek
-  - nainaz
-  - salaboy
   functastic-writers:
-  - lance
   - lkingland
   - matejvasek
   - matzew
-  - nainaz
-  - salaboy
   function-runtime-approvers:
-  - lance
+  - gauron99
   - lkingland
   - matejvasek
   - matzew
-  - nainaz
-  - salaboy
   function-runtime-writers:
-  - lance
+  - gauron99
   - lkingland
   - matejvasek
   - matzew
-  - nainaz
-  - salaboy
   homebrew-kn-plugins-approvers:
   - dsimansk
   kn-plugin-admin-approvers:
@@ -126,12 +107,12 @@ aliases:
   kn-plugin-service-log-approvers:
   - dsimansk
   kn-plugin-source-kafka-approvers:
-  - daisy-ycguo
   - dsimansk
   kn-plugin-source-kamelet-approvers:
   - christophd
   knative-admin:
   - aliok
+  - arsenetar
   - cardil
   - dprotaso
   - dsimansk
@@ -143,14 +124,11 @@ aliases:
   - knative-prow-updater-robot
   - knative-test-reporter-robot
   - matzew
-  - nrrso
-  - skonto
   - upodroid
   knative-release-leads:
   - dprotaso
   - dsimansk
   - gauron99
-  - skonto
   knative-robots:
   - knative-automation
   - knative-prow-releaser-robot
@@ -158,14 +136,16 @@ aliases:
   - knative-prow-updater-robot
   - knative-test-reporter-robot
   net-contour-approvers:
-  - KauzClay
   - dprotaso
   net-gateway-api-approvers:
   - dprotaso
-  net-http01-approvers: []
+  net-gateway-api-reviewers:
+  - dprotaso
+  - kahirokunn
   net-istio-approvers:
   - skonto
   net-kourier-approvers:
+  - linkvt
   - skonto
   operations-wg-leads:
   - houshengbo
@@ -193,11 +173,6 @@ aliases:
   serving-approvers:
   - dsimansk
   - skonto
-  serving-progressive-rollout-approvers:
-  - alexagriffith
-  - houshengbo
-  - sukumargaonkar
-  - yuzisun
   serving-reviewers:
   - skonto
   serving-triage:
@@ -210,10 +185,13 @@ aliases:
   - skonto
   steering-committee:
   - aliok
+  - arsenetar
   - dprotaso
   - evankanderson
   - matzew
-  - nrrso
+  ux-approvers:
+  - ankitajana21
+  - prajjwalyd
   ux-wg-leads:
   - Leo6Leo
   - cali0707
@@ -221,6 +199,8 @@ aliases:
   - zainabhusain227
   ux-writers:
   - Leo6Leo
+  - ankitajana21
   - cali0707
   - mmejia02
+  - prajjwalyd
   - zainabhusain227

@@ -31,7 +31,7 @@ import (
 	"istio.io/client-go/pkg/apis/networking/v1beta1"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/fields"
+	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/util/sets"
 	corev1listers "k8s.io/client-go/listers/core/v1"
@@ -191,12 +191,8 @@ func makeWildcardTLSGateways(originWildcardSecrets map[string]*corev1.Secret,
 				Protocol: "HTTPS",
 			},
 			Tls: &istiov1beta1.ServerTLSSettings{
-				Mode:              istiov1beta1.ServerTLSSettings_SIMPLE,
-				ServerCertificate: corev1.TLSCertKey,
-				PrivateKey:        corev1.TLSPrivateKeyKey,
-				CredentialName:    credentialName,
-				// TODO: Drop this when all supported Istio version uses TLS v1.2 by default.
-				MinProtocolVersion: istiov1beta1.ServerTLSSettings_TLSV1_2,
+				Mode:           istiov1beta1.ServerTLSSettings_SIMPLE,
+				CredentialName: credentialName,
 			},
 		}}
 		gvk := schema.GroupVersionKind{Version: "v1", Kind: "Secret"}
@@ -343,12 +339,8 @@ func MakeTLSServers(ing *v1alpha1.Ingress, visibility v1alpha1.IngressVisibility
 				Protocol: "HTTPS",
 			},
 			Tls: &istiov1beta1.ServerTLSSettings{
-				Mode:              istiov1beta1.ServerTLSSettings_SIMPLE,
-				ServerCertificate: corev1.TLSCertKey,
-				PrivateKey:        corev1.TLSPrivateKeyKey,
-				CredentialName:    credentialName,
-				// TODO: Drop this when all supported Istio version uses TLS v1.2 by default.
-				MinProtocolVersion: istiov1beta1.ServerTLSSettings_TLSV1_2,
+				Mode:           istiov1beta1.ServerTLSSettings_SIMPLE,
+				CredentialName: credentialName,
 			},
 		}
 	}
@@ -538,7 +530,7 @@ func filterGateway(gtws []config.Gateway, ingressLabels map[string]string) ([]co
 			return ret, fmt.Errorf("failed to create selector from gateway (%s) label selector: %w", gtw.QualifiedName(), err)
 		}
 
-		if !selector.Matches(fields.Set(ingressLabels)) {
+		if !selector.Matches(labels.Set(ingressLabels)) {
 			continue
 		}
 
