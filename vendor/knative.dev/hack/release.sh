@@ -72,6 +72,7 @@ BUILD_TIMESTAMP=""
 BUILD_TAG=""
 RELEASE_VERSION=""
 RELEASE_NOTES=""
+RELEASE_NOTES_START_TAG=""
 RELEASE_BRANCH=""
 RELEASE_GCS_BUCKET="knative-nightly/${REPO_NAME}"
 RELEASE_DIR=""
@@ -93,7 +94,7 @@ readonly IMAGES_REFS_FILE="${IMAGES_REFS_FILE:-$(mktemp -d)/images_refs.txt}"
 # Convenience function to run the GitHub CLI tool `gh`.
 # Parameters: $1..$n - arguments to gh.
 function gh_tool() {
-  go_run github.com/cli/cli/v2/cmd/gh@v2.65.0 "$@"
+  go_run github.com/cli/cli/v2/cmd/gh@v2.105.0 "$@"
 }
 
 # Shortcut to "git push" that handles authentication.
@@ -219,11 +220,15 @@ function prepare_dot_release() {
   # Use the original tag (ie. potentially with a knative- prefix) when determining the last version commit sha
   local github_tag="$(gh_tool release list --json tagName --jq '.[].tagName' | grep "${last_version}")"
   local last_release_commit="$(git rev-list -n 1 "${github_tag}")"
-  local last_release_commit_filtered="$(git rev-list --invert-grep --grep "\[skip-dot-release\]" -n 1 "${github_tag}")"
+  local last_release_commit_filtered="$(git rev-list --invert-grep --grep '^(?!\s*>).*?\[skip-dot-release\]' -n 1 "${github_tag}")"
   local release_branch_commit="$(git rev-list -n 1 upstream/"${RELEASE_BRANCH}")"
-  local release_branch_commit_filtered="$(git rev-list --invert-grep --grep "\[skip-dot-release\]" -n 1 upstream/"${RELEASE_BRANCH}")"
+  local release_branch_commit_filtered="$(git rev-list --invert-grep --grep '^(?!\s*>).*?\[skip-dot-release\]' -n 1 upstream/"${RELEASE_BRANCH}")"
+
   [[ -n "${last_release_commit}" ]] || abort "cannot get last release commit"
   [[ -n "${release_branch_commit}" ]] || abort "cannot get release branch last commit"
+  [[ -n "${last_release_commit_filtered}" ]] || abort "cannot get filtered last release commit"
+  [[ -n "${release_branch_commit_filtered}" ]] || abort "cannot get filtered release branch last commit"
+
   echo "Version ${last_version} is at commit ${last_release_commit}. Comparing using ${last_release_commit_filtered}. If it is different is because commits with the [skip-dot-release] flag in their commit body are not being considered."
   echo "Branch ${RELEASE_BRANCH} is at commit ${release_branch_commit}. Comparing using ${release_branch_commit_filtered}. If it is different is because commits with the [skip-dot-release] flag in their commit body are not being considered."
   if [[ "${last_release_commit_filtered}" == "${release_branch_commit_filtered}" ]]; then
@@ -235,12 +240,8 @@ function prepare_dot_release() {
   local last_build="$(patch_version "${last_version}")"
   RELEASE_VERSION="${major_minor_version}.$(( last_build + 1 ))"
   echo "Will create release ${RELEASE_VERSION} at commit ${release_branch_commit}"
-  # If --release-notes not used, copy from the latest release
-  if [[ -z "${RELEASE_NOTES}" ]]; then
-    RELEASE_NOTES="$(mktemp)"
-    gh_tool release view "${github_tag}" --json "body" --jq '.body' > "${RELEASE_NOTES}"
-    echo "Release notes from ${last_version} copied to ${RELEASE_NOTES}"
-  fi
+  # Generate notes since the previous release when publishing, unless overridden.
+  RELEASE_NOTES_START_TAG="${github_tag}"
 }
 
 # Setup source nightly image for a release.
@@ -644,7 +645,15 @@ function set_latest_to_highest_semver() {
     abort "cannot list releases"
   fi
 
-  gh_tool release edit "knative-${last_version}" --latest > /dev/null || abort "error setting $last_version to 'latest'"
+  # Reconstruct the github release tag the same way publish_to_github creates it:
+  # v1+ releases are tagged "knative-vX.Y.Z", while pre-1.0 releases keep the
+  # plain "vX.Y.Z" tag (the version is already a valid go-module tag, so no
+  # "knative-" prefix is added). Mirror that here so this does not look up a
+  # non-existent "knative-v0.Y.Z" tag and fail on every pre-1.0 release.
+  local release_tag="${last_version}"
+  [[ "${last_version}" == "v1"* ]] && release_tag="knative-${last_version}"
+
+  gh_tool release edit "${release_tag}" --latest > /dev/null || abort "error setting $last_version to 'latest'"
   echo "Github release ${last_version} set as 'latest'"
 }
 
@@ -749,6 +758,11 @@ function publish_to_github() {
     cat "${RELEASE_NOTES}" >> "${description}"
   fi
 
+  local notes_args=(--notes-file "${description}")
+  if [[ -z "${RELEASE_NOTES}" && -n "${RELEASE_NOTES_START_TAG}" ]]; then
+    notes_args=(--generate-notes --notes-start-tag "${RELEASE_NOTES_START_TAG}")
+  fi
+
   # Include a tag for the go module version
   #
   # v1.0.0 = v0.27.0
@@ -775,7 +789,7 @@ function publish_to_github() {
     gh_tool release create \
       "${github_tag}" \
       --title "${title}" \
-      --notes-file "${description}" \
+      "${notes_args[@]}" \
       "${target_branch}" \
       ${attachments[@]} && return 0
 

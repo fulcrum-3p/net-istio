@@ -40,6 +40,14 @@ const (
 	// RolloutAnnotationKey is the annotation key for storing
 	// the rollout state in the Annotations of the Kingress or Route.Status.
 	RolloutAnnotationKey = GroupName + "/rollout"
+
+	// TagLabelKey is the label key attached to per-tag Ingress resources
+	// to indicate which traffic tag the Ingress corresponds to.
+	TagLabelKey = GroupName + "/tag"
+
+	// TagToHostAnnotationKey is the annotation key used for storing a JSON map of
+	// tags to host names
+	TagToHostAnnotationKey = GroupName + "/tag-to-host"
 )
 
 const (
@@ -70,10 +78,12 @@ const (
 
 	// DisableAutoTLSAnnotationKey is the annotation key attached to a Knative Service/DomainMapping
 	// to indicate that AutoTLS should not be enabled for it.
+	//
 	// Deprecated: use DisableExternalDomainTLSAnnotationKey instead.
 	DisableAutoTLSAnnotationKey = PublicGroupName + "/disableAutoTLS"
 
 	// DisableAutoTLSAnnotationAltKey is an alternative casing to DisableAutoTLSAnnotationKey
+	//
 	// Deprecated: use DisableExternalDomainTLSAnnotationKey instead.
 	DisableAutoTLSAnnotationAltKey = PublicGroupName + "/disable-auto-tls"
 
